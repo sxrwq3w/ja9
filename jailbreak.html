@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS4 JAILBREAK HOST</title>
+    <script src="./bundle.js"></script>
+    <style>
+        /* --- المتغيرات والألوان (Cyberpunk Theme) --- */
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --glass-bg: rgba(16, 16, 20, 0.70);
+            --border-glow: rgba(0, 243, 255, 0.4);
+            --text-main: #ffffff;
+            --terminal-bg: #050505;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            outline: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #000;
+            /* الخلفية باسم free.jpg كما طلبت */
+            background-image: url('free.jpg');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        /* طبقة تظليل سوداء خفيفة لإبراز النصوص */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.8) 100%);
+            z-index: 0;
+        }
+
+        /* --- الحاوية الرئيسية (Glassmorphism) --- */
+        .host-container {
+            position: relative;
+            z-index: 10;
+            width: 85%;
+            max-width: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); /* مهم لمتصفح PS4 */
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 45px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 243, 255, 0.1);
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- العناوين --- */
+        h1 {
+            margin: 0;
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 15px var(--neon-cyan);
+            font-style: italic;
+        }
+
+        h1 span { color: var(--neon-cyan); }
+
+        .fw-ver {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 20px;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.2), transparent);
+            border-top: 1px solid var(--border-glow);
+            border-bottom: 1px solid var(--border-glow);
+            color: #ddd;
+            font-family: monospace;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        /* --- الزر العملاق --- */
+        .action-area { margin: 40px 0; }
+
+        #jb-btn {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            padding: 18px 80px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #jb-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.6s;
+        }
+
+        #jb-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 40px var(--neon-cyan);
+        }
+
+        #jb-btn:hover::before { left: 100%; }
+
+        #jb-btn:disabled {
+            filter: grayscale(100%);
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- شاشة اللوج (Terminal Style) --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 8px;
+            border: 1px solid #333;
+            margin-top: 30px;
+            box-shadow: inset 0 0 20px #000;
+        }
+
+        .terminal-head {
+            background: #111;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            font-size: 0.8rem;
+            color: #777;
+            font-family: monospace;
+        }
+
+        .dot { height: 10px; width: 10px; border-radius: 50%; background: #333; margin-right: 6px; }
+        .dot.active { background: #0f0; box-shadow: 0 0 5px #0f0; }
+
+        #logs {
+            height: 140px;
+            padding: 15px;
+            overflow-y: auto;
+            text-align: left; /* اللوج يسار دائماً ليقرأ بشكل صحيح */
+            direction: ltr;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #0f0;
+        }
+
+        .log-msg { margin-bottom: 4px; }
+        .log-time { color: #555; margin-right: 10px; font-size: 0.8em; }
+
+        /* سكرول بار مخفي لكن يعمل */
+        #logs::-webkit-scrollbar { width: 4px; }
+        #logs::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+        /* --- الفوتر والحقوق --- */
+        .footer {
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .footer strong { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="host-container">
+        <h1>PS4 <span>JAILBREAK</span> HOST</h1>
+        
+        <div class="fw-ver">Firmware 9.00 - 9.60</div>
+
+        <div class="action-area">
+            <button id="jb-btn" onclick="startPayload()">Run Exploit</button>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-head">
+                <div class="dot active"></div>
+                <span>SYSTEM_ROOT/console_output</span>
+            </div>
+            <div id="logs">
+                <div class="log-msg"><span class="log-time">[INIT]</span> System Ready. Waiting for user...</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div>Powered by <strong>saw</strong></div>
+            <div><strong>PS4 Arabic Channel</strong></div>
+        </div>
+    </div>
+
+    <script>
+        const logWindow = document.getElementById('logs');
+        const runBtn = document.getElementById('jb-btn');
+
+        // دالة الطباعة في شاشة اللوج
+        window.log = function(msg, color = "#0f0") {
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false, hour: "numeric", minute: "numeric", second: "numeric"});
+            const div = document.createElement('div');
+            div.className = 'log-msg';
+            div.innerHTML = `<span class="log-time">[${time}]</span> <span style="color:${color}">${msg}</span>`;
+            logWindow.appendChild(div);
+            logWindow.scrollTop = logWindow.scrollHeight;
+        };
+
+        // دالة بدء الجيلبريك
+        function startPayload() {
+            runBtn.disabled = true;
+            runBtn.innerHTML = "LOADING...";
+            logWindow.innerHTML = ""; // تنظيف الشاشة
+            
+            window.log("Starting WebKit Exploit chain...", "#00f3ff");
+            
+            setTimeout(() => {
+                try {
+                    // محاولة تشغيل الكود الأصلي من bundle.js
+                    if (typeof doJBwithPSFreeLapseExploit === 'function') {
+                        doJBwithPSFreeLapseExploit();
+                    } else {
+                        // في حال عدم وجود الملف للتجربة
+                        window.log("Error: bundle.js not found or loaded!", "red");
+                        window.log("Please check your files.", "red");
+                        runBtn.disabled = false;
+                        runBtn.innerHTML = "Run Exploit";
+                    }
+                } catch (e) {
+                    window.log("EXCEPTION: " + e, "red");
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = "RETRY";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
